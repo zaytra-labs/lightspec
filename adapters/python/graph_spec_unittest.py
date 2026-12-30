@@ -77,19 +77,19 @@ class Observations(unittest.TextTestResult):
         path = Path(sys.modules[cls.__module__].__file__).resolve().relative_to(Path.cwd())
         self.rows.append({
             "file": path.as_posix(), "suites": [cls.__name__], "title": test._testMethodName,
-            "status": self.outcome, "mode": os.environ.get("LIGHT_SPEC_MODE", "default"),
+            "status": self.outcome, "mode": os.environ.get("GRAPH_SPEC_MODE", "default"),
             "executions": getattr(test, "executions", []),
         })
         super().stopTest(test)
 
 
 def run(paths):
-    if not os.environ.get("LIGHT_SPEC_IDENTITY"):
-        raise SystemExit("Use lightspec test run --runner external to collect a report")
+    if not os.environ.get("GRAPH_SPEC_IDENTITY"):
+        raise SystemExit("Use graphspec test run --runner external to collect a report")
     suite = unittest.TestSuite()
     sys.path.insert(0, str(Path.cwd()))
     for index, path in enumerate(paths):
-        spec = importlib.util.spec_from_file_location(f"light_spec_test_{index}", path)
+        spec = importlib.util.spec_from_file_location(f"graph_spec_test_{index}", path)
         module = importlib.util.module_from_spec(spec)
         sys.modules[spec.name] = module
         spec.loader.exec_module(module)
@@ -97,12 +97,12 @@ def run(paths):
     count = suite.countTestCases()
     result = unittest.TextTestRunner(resultclass=Observations).run(suite)
     report = {
-        "version": 1, "identity": json.loads(os.environ["LIGHT_SPEC_IDENTITY"]),
-        "runner": "python-unittest", "part": os.environ["LIGHT_SPEC_PART"],
+        "version": 1, "identity": json.loads(os.environ["GRAPH_SPEC_IDENTITY"]),
+        "runner": "python-unittest", "part": os.environ["GRAPH_SPEC_PART"],
         "complete": count > 0 and result.testsRun == count and not result.errors,
         "tests": result.rows,
     }
-    destination = Path(os.environ["LIGHT_SPEC_RESULTS"]) / "unittest.json"
+    destination = Path(os.environ["GRAPH_SPEC_RESULTS"]) / "unittest.json"
     destination.write_text(json.dumps(report) + "\n", encoding="utf-8")
     return 0 if count and result.wasSuccessful() else 1
 

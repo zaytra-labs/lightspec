@@ -1,5 +1,6 @@
 dist/
 node_modules/
+.graphspec/
 .lightspec/
 .light-spec/
 schemas/v1/

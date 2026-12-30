@@ -1,4 +1,4 @@
-# LightSpec development
+# GraphSpec development
 
 ## Language
 

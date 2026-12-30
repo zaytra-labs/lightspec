@@ -17,16 +17,16 @@ test("SC-c011 CI commands remain data across YAML, expressions and shell argumen
     "'quoted'",
   ];
   init(root, { ci: true, runner: "vitest", testCommand: JSON.stringify(argv) });
-  const generated = parse(get(".github/workflows/lightspec.yml"));
-  const step = generated.jobs.contracts.steps.find((s) => s.env?.LIGHT_SPEC_COMMAND);
-  assert.deepEqual(JSON.parse(step.env.LIGHT_SPEC_COMMAND), argv);
-  assert.equal(step.env.LIGHT_SPEC_RUNNER, "vitest");
+  const generated = parse(get(".github/workflows/graphspec.yml"));
+  const step = generated.jobs.contracts.steps.find((s) => s.env?.GRAPH_SPEC_COMMAND);
+  assert.deepEqual(JSON.parse(step.env.GRAPH_SPEC_COMMAND), argv);
+  assert.equal(step.env.GRAPH_SPEC_RUNNER, "vitest");
   const reusable = parse(readFileSync(".github/workflows/check.yml", "utf8"));
   assert.equal(reusable.on.workflow_call.inputs.runner.default, "node");
   assert.equal(reusable.on.workflow_call.inputs["test-command"].default, "[]");
-  const other = reusable.jobs.check.steps.find((s) => s.env?.LIGHT_SPEC_COMMAND);
+  const other = reusable.jobs.check.steps.find((s) => s.env?.GRAPH_SPEC_COMMAND);
   assert.equal(step.run, other.run);
-  assert.match(step.run, /--runner "\$LIGHT_SPEC_RUNNER" --test-command "\$LIGHT_SPEC_COMMAND"/);
+  assert.match(step.run, /--runner "\$GRAPH_SPEC_RUNNER" --test-command "\$GRAPH_SPEC_COMMAND"/);
   for (const testCommand of [
     "not JSON",
     "{}",
@@ -45,7 +45,7 @@ test("SC-c011 CI commands remain data across YAML, expressions and shell argumen
     const flags = runnerArgs(root, name, []);
     assert.ok(flags.some((s) => s.endsWith("/reporters/" + name + ".js")));
   }
-  const manual = ["npx", "jest", "--reporters=@zaytra/lightspec/reporters/jest"];
+  const manual = ["npx", "jest", "--reporters=@zaytra/graphspec/reporters/jest"];
   assert.deepEqual(runnerArgs(root, "jest", manual), manual);
 });
 
@@ -57,18 +57,18 @@ test("SC-x010 external producers return exactly one fresh report for the request
     "produce.mjs",
     `import {writeFileSync} from "node:fs";
  import {join} from "node:path";
- const {LIGHT_SPEC_RESULTS, LIGHT_SPEC_PART, LIGHT_SPEC_IDENTITY, LIGHT_SPEC_MODE}=process.env;
- const report={version:1,identity:JSON.parse(LIGHT_SPEC_IDENTITY),runner:"sample",part:LIGHT_SPEC_PART,complete:true,
- tests:[{file:"example.test",mode:LIGHT_SPEC_MODE,title:"SC-free",status:"passed",executions:[]}]};
+ const {GRAPH_SPEC_RESULTS, GRAPH_SPEC_PART, GRAPH_SPEC_IDENTITY, GRAPH_SPEC_MODE}=process.env;
+ const report={version:1,identity:JSON.parse(GRAPH_SPEC_IDENTITY),runner:"sample",part:GRAPH_SPEC_PART,complete:true,
+ tests:[{file:"example.test",mode:GRAPH_SPEC_MODE,title:"SC-free",status:"passed",executions:[]}]};
  if(process.argv[2]==="stale")report.identity.runId="stale";
  if(process.argv[2]==="other")report.part="unknown";
- if(process.argv[2]==="extra")writeFileSync(join(LIGHT_SPEC_RESULTS,"extra.json"),JSON.stringify(report));
- writeFileSync(join(LIGHT_SPEC_RESULTS,"sample.json"),JSON.stringify(report));
+ if(process.argv[2]==="extra")writeFileSync(join(GRAPH_SPEC_RESULTS,"extra.json"),JSON.stringify(report));
+ writeFileSync(join(GRAPH_SPEC_RESULTS,"sample.json"),JSON.stringify(report));
  `,
   );
   const invoke = (arg) => runCommand(root, config, options, [process.execPath, "produce.mjs", arg]);
   assert.equal(invoke("normal"), 0);
-  const check = () => loadResults(root, config, ".lightspec/results", "standard");
+  const check = () => loadResults(root, config, ".graphspec/results", "standard");
   assert.equal(check().complete, true);
   for (const arg of ["stale", "extra", "other"]) {
     assert.throws(() => invoke(arg), { code: "EXTERNAL_REPORT" });

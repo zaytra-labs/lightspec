@@ -27,9 +27,10 @@ export function local(root: string, file: string) {
   return current;
 }
 export function standardConfigName(root: string) {
-  if (existsSync(local(root, "light-spec.yml")))
-    fail("CONFIG", "Migrate light-spec.yml to lightspec.yml before continuing.");
-  return "lightspec.yml";
+  for (const legacy of ["lightspec.yml", "light-spec.yml"])
+    if (existsSync(local(root, legacy)))
+      fail("CONFIG", `Migrate ${legacy} to graphspec.yml before continuing.`);
+  return "graphspec.yml";
 }
 export function read(root: string, file: string) {
   return readFileSync(local(root, file), "utf8");
@@ -66,7 +67,7 @@ export function files(root: string, patterns: string[], ignore: string[] = []) {
     dot: true,
     followSymbolicLinks: false,
     ignore: [
-      "**/{.git,node_modules,dist,coverage,.next,.cache,.lightspec,.venv,__pycache__}/**",
+      "**/{.git,node_modules,dist,coverage,.next,.cache,.graphspec,.venv,__pycache__}/**",
       ...ignore,
     ],
   })

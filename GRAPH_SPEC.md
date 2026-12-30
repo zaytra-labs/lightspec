@@ -1,10 +1,10 @@
-# LightSpec
+# GraphSpec
 
-LightSpec is a way to develop software from written requirements. Requirements live next to the code as short Markdown documents. Each requirement has examples called scenarios, each scenario points to tests, and a status says whether those tests have passed.
+GraphSpec is a way to develop software from written requirements. Requirements live next to the code as short Markdown documents. Each requirement has examples called scenarios, each scenario points to tests, and a status says whether those tests have passed.
 
 This is the main document of the method. It is complete on its own and works with any programming language, test framework, version control system and build tool. You need a text editor and the project's own tests. No package, script or service has to be installed.
 
-**If you are an agent** asked to introduce LightSpec in a repository, read the whole document, then follow [Adopt LightSpec](#10-adopt-lightspec). If the repository already uses it, follow [Make a change](#6-make-a-change) for every task. Direct instructions from the project owner and the repository's existing rules take priority over this document. Report any conflict you find.
+**If you are an agent** asked to introduce GraphSpec in a repository, read the whole document, then follow [Adopt GraphSpec](#10-adopt-graphspec). If the repository already uses it, follow [Make a change](#6-make-a-change) for every task. Direct instructions from the project owner and the repository's existing rules take priority over this document. Report any conflict you find.
 
 ## 1. Principles
 
@@ -36,7 +36,7 @@ This is the main document of the method. It is complete on its own and works wit
 
 ```text
 specs/
-  LIGHT_SPEC.md   a copy of this document
+  GRAPH_SPEC.md   a copy of this document
   AGENTS.md       short working instructions for agents and contributors
   canonical/      the requirements, one document per file
   docs/           rationale, design notes and decisions
@@ -262,7 +262,7 @@ includes:
 - **Retire a document:** set `status: retired` when none of its requirements apply. You may keep the body for reference or leave only the header. Remove `implementation` paths that no longer exist, replace includes of the document, and remove its scenario identifiers from tests.
 - **Delete a document:** only after it was retired in an earlier change. Deleting it together with its code hides the removal from the reviewer.
 
-## 10. Adopt LightSpec
+## 10. Adopt GraphSpec
 
 Introducing the method must not change how the software behaves.
 
@@ -277,7 +277,7 @@ Ask the owner only about what you cannot find out: the first area if several fit
 
 ### Set up the files
 
-1. Create `specs/canonical/` and `specs/docs/`. Copy this document to `specs/LIGHT_SPEC.md`.
+1. Create `specs/canonical/` and `specs/docs/`. Copy this document to `specs/GRAPH_SPEC.md`.
 2. Create `specs/AGENTS.md` from the [text below](#instructions-for-agents).
 3. Add one line to the instruction file that agents and contributors already read, such as `AGENTS.md`, `CLAUDE.md` or `CONTRIBUTING.md`: "Before changing behavior, follow `specs/AGENTS.md`." Create `AGENTS.md` if there is none. Keep the existing text.
 4. If the project has a template for change descriptions, add the [review checklist](#11-review-checklist) to it, or a link.
@@ -319,7 +319,7 @@ Copy this text to `specs/AGENTS.md`.
 # Executable specifications
 
 Requirements live in `specs/canonical/`. Rationale and notes live in `specs/docs/`.
-The full rules are in `specs/LIGHT_SPEC.md`. Read them before your first change.
+The full rules are in `specs/GRAPH_SPEC.md`. Read them before your first change.
 
 1. Before changing behavior, find and read the documents whose `implementation`, `api` or
    subject covers it, including the documents they include.
@@ -369,4 +369,4 @@ You can do most of these checks with a text search. Search for `SC-` in the test
 
 Everything above can be done by hand. When the project grows, a tool can check the structure, compare changes and compute statuses from test reports. It does not change the method, so documents written by hand stay valid.
 
-The [LightSpec repository](https://github.com/zaytra-labs/lightspec) contains a command line tool, a [protocol](https://github.com/zaytra-labs/lightspec/blob/main/protocol/v1/README.md) with exact data formats and algorithms for building your own tool, and test data to check it. This document describes the method. The protocol defines how a tool represents and decides the same rules.
+The [GraphSpec repository](https://github.com/zaytra-labs/graphspec) contains a command line tool, a [protocol](https://github.com/zaytra-labs/graphspec/blob/main/protocol/v1/README.md) with exact data formats and algorithms for building your own tool, and test data to check it. This document describes the method. The protocol defines how a tool represents and decides the same rules.

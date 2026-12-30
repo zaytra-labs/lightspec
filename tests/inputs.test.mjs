@@ -9,10 +9,13 @@ import { init, identify, validate, coverage, scanProject } from "../dist/cli/ind
 import { fixture } from "./fixture.mjs";
 
 test("SC-x001 legacy settings cannot be silently replaced with defaults", (t) => {
-  const { root, put } = fixture(t);
-  put("light-spec.yml", "protocol: 1\nthresholds: {scenarios: 100}\n");
-  assert.throws(() => init(root, { example: true }), /Migrate light-spec.yml/);
-  assert.throws(() => validate({ root }), /Migrate light-spec.yml/);
+  for (const legacy of ["lightspec.yml", "light-spec.yml"]) {
+    const { root, put } = fixture(t);
+    put(legacy, "protocol: 1\nthresholds: {scenarios: 100}\n");
+    const diagnostic = { message: new RegExp(`Migrate ${legacy} to graphspec\\.yml`) };
+    assert.throws(() => init(root, { example: true }), diagnostic);
+    assert.throws(() => validate({ root }), diagnostic);
+  }
 });
 
 test("SC-x008 fingerprints other stacks and ignores dependency trees with and without Git", (t) => {
@@ -71,7 +74,7 @@ test("SC-x009 missing evidence has an actionable diagnostic and build is a valid
 test("SC-t007 accepts a portable catalog and checks a new public operation relative to Git", (t) => {
   const { root, put, start, git } = fixture(t);
   start();
-  put("lightspec.yml", "protocol: 1\nsurfaces: api.json\ntests:\n  catalog: catalog.json\n");
+  put("graphspec.yml", "protocol: 1\nsurfaces: api.json\ntests:\n  catalog: catalog.json\n");
   put("specs/canonical/order.md", example.replace("src/shipping.mjs", "src/order.py"));
   put("src/order.py", "def order(): return 42\n");
   const source = "def test_threshold(): assert order() == 42\n";
@@ -131,9 +134,9 @@ test("SC-v004 the published fingerprint vector matches in Git and exported direc
     const config = { protocol: 1 };
     assert.deepEqual(fingerprintFiles(root, config), v.selected);
     assert.equal(identify(root, config).fingerprint, v.expected);
-    put(".lightspec/external.json", v.external);
+    put(".graphspec/external.json", v.external);
     assert.equal(
-      identify(root, config, "local", "fixed", file(".lightspec/external.json")).fingerprint,
+      identify(root, config, "local", "fixed", file(".graphspec/external.json")).fingerprint,
       v.withExternal,
     );
     const path = "specs/canonical/cost.md";

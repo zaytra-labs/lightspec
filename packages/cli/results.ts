@@ -33,7 +33,7 @@ export function fingerprintFiles(root: string, config: Config) {
   const profileFile = profileFor(config.profile)?.file;
   const required = files(root, [
     "specs/canonical/**/*.md",
-    "lightspec.yml",
+    "graphspec.yml",
     ...(profileFile ? [profileFile] : []),
     "package.json",
     "*lock*",
@@ -51,7 +51,7 @@ export function fingerprintFiles(root: string, config: Config) {
     "**/{playwright-report,test-results}/**",
     "**/*.json.pending",
     ...(config.inputs ? [] : ["**/*.md"]),
-    (config.results ?? ".lightspec/results") + "/**",
+    (config.results ?? ".graphspec/results") + "/**",
   ]).filter(visible);
   const explicit = [config.surfaces, config.tests?.catalog].filter((v): v is string => !!v);
   return [...new Set([...inputs, ...required, ...explicit])].sort();
@@ -86,7 +86,7 @@ export function identify(
   root: string,
   config: Config,
   topology = "local",
-  runId = process.env.LIGHT_SPEC_RUN_ID ?? process.env.GITHUB_RUN_ID ?? randomUUID(),
+  runId = process.env.GRAPH_SPEC_RUN_ID ?? process.env.GITHUB_RUN_ID ?? randomUUID(),
   surfaces?: string,
 ): Identity {
   return parseData(
@@ -120,13 +120,13 @@ export function runCommand(root: string, config: Config, options: RunOptions, co
       : runner);
   if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(part)) fail("PART", part);
   if (config.requiredParts && !config.requiredParts.includes(part)) fail("UNEXPECTED_PART", part);
-  const target = options.results ?? config.results ?? ".lightspec/results";
+  const target = options.results ?? config.results ?? ".graphspec/results";
   const file = posix(relative(root, resolve(root, target, part + ".json")));
   const dest = local(root, file);
   const marker = file + ".pending";
   if (existsSync(dest)) parseData(contracts.run, json(dest), dest);
   const identity = identify(root, config, options.topology, options.runId, options.surfaces);
-  const spool = mkdtempSync(join(tmpdir(), "lightspec-"));
+  const spool = mkdtempSync(join(tmpdir(), "graphspec-"));
   try {
     write(root, marker, identity.runId + "\n", true);
     const child = spawnSync(args[0]!, args.slice(1), {
@@ -134,15 +134,15 @@ export function runCommand(root: string, config: Config, options: RunOptions, co
       stdio: "inherit",
       env: {
         ...process.env,
-        LIGHT_SPEC_ROOT: realpathSync(root),
-        LIGHT_SPEC_ANNOTATION_PREFIX: profileFor(config.profile)?.scanner.annotationPrefix ?? "",
-        LIGHT_SPEC_MODE: options.mode ?? "default",
-        LIGHT_SPEC_SPOOL: spool,
+        GRAPH_SPEC_ROOT: realpathSync(root),
+        GRAPH_SPEC_ANNOTATION_PREFIX: profileFor(config.profile)?.scanner.annotationPrefix ?? "",
+        GRAPH_SPEC_MODE: options.mode ?? "default",
+        GRAPH_SPEC_SPOOL: spool,
         ...(runner === "external" && {
-          LIGHT_SPEC_RESULTS: spool,
-          LIGHT_SPEC_IDENTITY: JSON.stringify(identity),
-          LIGHT_SPEC_PART: part,
-          LIGHT_SPEC_RUN_ID: identity.runId,
+          GRAPH_SPEC_RESULTS: spool,
+          GRAPH_SPEC_IDENTITY: JSON.stringify(identity),
+          GRAPH_SPEC_PART: part,
+          GRAPH_SPEC_RUN_ID: identity.runId,
         }),
       },
     });
@@ -169,12 +169,12 @@ export function runCommand(root: string, config: Config, options: RunOptions, co
 function collect(spool: string, runner: string, identity: Identity, part: string) {
   if (runner === "external") {
     const runs = readRuns(spool);
-    if (runs.length !== 1) fail("EXTERNAL_REPORT", "Expected one v1 report in LIGHT_SPEC_RESULTS");
+    if (runs.length !== 1) fail("EXTERNAL_REPORT", "Expected one v1 report in GRAPH_SPEC_RESULTS");
     const run = runs[0]!;
     if (run.part !== part || !sameIdentity(identity, run.identity))
       fail(
         "EXTERNAL_REPORT",
-        "The external report must match LIGHT_SPEC_IDENTITY and LIGHT_SPEC_PART",
+        "The external report must match GRAPH_SPEC_IDENTITY and GRAPH_SPEC_PART",
       );
     return { tests: run.tests, complete: run.complete, producer: run.runner };
   }
@@ -200,7 +200,7 @@ function paths(directory: string) {
       "NO_RESULTS",
       "No test results at " +
         directory +
-        ". Run lightspec test run first or use test check --static to inspect links.",
+        ". Run graphspec test run first or use test check --static to inspect links.",
     );
   if (stat.isSymbolicLink()) fail("SYMLINK", directory);
   if (stat.isFile()) {

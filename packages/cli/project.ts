@@ -58,7 +58,7 @@ export function projectGraph(
   const docs = snapshot?.documents ?? canonical(root);
   const adapter = profileFor(config.profile);
   if (!Object.keys(docs).length)
-    fail("EMPTY_PROJECT", "Add a contract in specs/canonical/ or run lightspec init --example.");
+    fail("EMPTY_PROJECT", "Add a contract in specs/canonical/ or run graphspec init --example.");
   const paths = new Set<string>();
   for (const file of source) {
     paths.add(file);

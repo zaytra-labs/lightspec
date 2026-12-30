@@ -7,7 +7,7 @@ import { coverage, runCommand, init } from "../dist/cli/index.js";
 import { exportCatalog } from "../dist/cli/project.js";
 import { fixture } from "./fixture.mjs";
 
-const producer = resolve("adapters/python/light_spec_unittest.py");
+const producer = resolve("adapters/python/graph_spec_unittest.py");
 const input = "test_price.py";
 const source = readFileSync("examples/api/" + input, "utf8");
 const command = ["python3", "-I", "-B", producer];
@@ -22,7 +22,7 @@ function catalog(root) {
 function setup(t) {
   const box = fixture(t);
   for (const file of [
-    "lightspec.yml",
+    "graphspec.yml",
     "api.json",
     "catalog.json",
     "pricing.py",

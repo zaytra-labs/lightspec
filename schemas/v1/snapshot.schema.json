@@ -1,5 +1,5 @@
 {
-  "$id": "https://raw.githubusercontent.com/zaytra-labs/lightspec/main/schemas/v1/snapshot.schema.json",
+  "$id": "https://raw.githubusercontent.com/zaytra-labs/graphspec/main/schemas/v1/snapshot.schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
@@ -53,5 +53,5 @@
       ]
     }
   },
-  "title": "LightSpec v1 / snapshot"
+  "title": "GraphSpec v1 / snapshot"
 }

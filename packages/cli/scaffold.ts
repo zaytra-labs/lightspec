@@ -74,8 +74,8 @@ export function scaffold(
         JSON.stringify(title) +
         ", {annotation: " +
         JSON.stringify([
-          { type: "lightspec:surface", description: op.id },
-          { type: "lightspec:aspect", description: "happy-path" },
+          { type: "graphspec:surface", description: op.id },
+          { type: "graphspec:aspect", description: "happy-path" },
         ]) +
         "}, async () => {\n  // Exercise the operation, record it, and assert the observable result.\n});\n",
     ),

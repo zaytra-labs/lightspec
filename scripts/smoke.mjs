@@ -5,18 +5,18 @@ import { join } from "node:path";
 import { strict as assert } from "node:assert";
 import { checkReporters } from "./runner-smoke.mjs";
 
-const project = realpathSync(mkdtempSync(join(tmpdir(), "lightspec-package-")));
+const project = realpathSync(mkdtempSync(join(tmpdir(), "graphspec-package-")));
 const env = { ...process.env };
 for (const key of [
   "GITHUB_ACTIONS",
   "GITHUB_RUN_ID",
   "GITHUB_RUN_ATTEMPT",
   "GITHUB_REPOSITORY",
-  "LIGHT_SPEC_RUN_ID",
-  "LIGHT_SPEC_SPOOL",
-  "LIGHT_SPEC_RESULTS",
-  "LIGHT_SPEC_MODE",
-  "LIGHT_SPEC_ROOT",
+  "GRAPH_SPEC_RUN_ID",
+  "GRAPH_SPEC_SPOOL",
+  "GRAPH_SPEC_RESULTS",
+  "GRAPH_SPEC_MODE",
+  "GRAPH_SPEC_ROOT",
 ])
   delete env[key];
 const run = (bin, args, extra = {}) =>
@@ -27,7 +27,7 @@ const run = (bin, args, extra = {}) =>
     env: { ...env, ...extra },
   });
 const git = (...args) => run("git", args);
-const cli = join(project, "node_modules/.bin/lightspec");
+const cli = join(project, "node_modules/.bin/graphspec");
 const spec = (...args) => run(cli, args);
 const check = (...args) => JSON.parse(spec("--json", ...args));
 const get = (file) => readFileSync(join(project, file), "utf8");
@@ -38,15 +38,15 @@ try {
       encoding: "utf8",
     }),
   );
-  assert.equal(pack.name, "@zaytra/lightspec");
-  assert.equal(pack.filename, `zaytra-lightspec-${pack.version}.tgz`);
+  assert.equal(pack.name, "@zaytra/graphspec");
+  assert.equal(pack.filename, `zaytra-graphspec-${pack.version}.tgz`);
   const names = pack.files.map((f) => f.path);
   for (const name of [
     "dist/cli/main.js",
     "dist/core/index.d.ts",
-    "adapters/python/light_spec_unittest.py",
+    "adapters/python/graph_spec_unittest.py",
     "schemas/v1/run.schema.json",
-    "LIGHT_SPEC.md",
+    "GRAPH_SPEC.md",
     "protocol/v1/README.md",
     "conformance/v1/vectors.json",
     "conformance/v1/coverage.json",
@@ -58,14 +58,14 @@ try {
   for (const path of names) {
     assert.match(
       path,
-      /^(?:dist\/|adapters\/python\/light_spec_unittest\.py$|schemas\/v1\/|protocol\/v1\/|conformance\/v1\/|package\.json$|(?:LICENSE|NOTICE|LIGHT_SPEC\.md|README\.md|CHANGELOG\.md|SECURITY\.md)$)/,
+      /^(?:dist\/|adapters\/python\/graph_spec_unittest\.py$|schemas\/v1\/|protocol\/v1\/|conformance\/v1\/|package\.json$|(?:LICENSE|NOTICE|GRAPH_SPEC\.md|README\.md|CHANGELOG\.md|SECURITY\.md)$)/,
     );
     assert.doesNotMatch(path, /node_modules|\.env|\.log$|\.tgz$/);
   }
   assert.ok(pack.unpackedSize < 1024 * 1024, "Unexpected package growth");
   put(
     "package.json",
-    JSON.stringify({ name: "lightspec-smoke", type: "module", private: true, version: "0.0.0" }),
+    JSON.stringify({ name: "graphspec-smoke", type: "module", private: true, version: "0.0.0" }),
   );
   git("init", "-b", "main");
   git("config", "user.name", "Test");
@@ -84,14 +84,14 @@ try {
   run(process.execPath, [
     "--input-type=module",
     "-e",
-    'import {contracts} from "@zaytra/lightspec"; import {scanTests} from "@zaytra/lightspec/typescript"; import {validate} from "@zaytra/lightspec/cli"; if(!contracts.run||!scanTests||!validate)throw Error("Missing exports")',
+    'import {contracts} from "@zaytra/graphspec"; import {scanTests} from "@zaytra/graphspec/typescript"; import {validate} from "@zaytra/graphspec/cli"; if(!contracts.run||!scanTests||!validate)throw Error("Missing exports")',
   ]);
   put(
     "check-types.mts",
-    `import { buildGraph, type Config, type SpecGraph } from "@zaytra/lightspec";
-import { validate } from "@zaytra/lightspec/cli";
-import { scanTests } from "@zaytra/lightspec/typescript";
-import { recordExecution } from "@zaytra/lightspec/reporters/playwright";
+    `import { buildGraph, type Config, type SpecGraph } from "@zaytra/graphspec";
+import { validate } from "@zaytra/graphspec/cli";
+import { scanTests } from "@zaytra/graphspec/typescript";
+import { recordExecution } from "@zaytra/graphspec/reporters/playwright";
 const config: Config = { protocol: 1, thresholds: {scenarios: 90} };
 const graph: SpecGraph = buildGraph({});
 const test = scanTests("", "tests/sample.mjs");
@@ -125,7 +125,7 @@ recordExecution({annotations: []}, {operation: "Query.shipping",status: "ok"});
   const initial = git("rev-parse", "HEAD").trim();
   const doc = "specs/canonical/shipping.md",
     test = "tests/shipping.test.mjs";
-  const results = ".lightspec/results";
+  const results = ".graphspec/results";
   spec("test", "run", "--", process.execPath, "--test", "tests/shipping.test.mjs");
   assert.equal(check("test", "check", "--require-complete").passed, true);
   const previewStatus = check("specs", "record-results", results, "--dry-run");
@@ -134,7 +134,7 @@ recordExecution({annotations: []}, {operation: "Query.shipping",status: "ok"});
   assert.deepEqual(check("specs", "record-results", results), previewStatus);
   assert.equal(check("specs", "record-results", results).changes.length, 0);
   git("add", doc);
-  run("git", ["commit", "-m", "Record passing result"], { LIGHT_SPEC_RESULTS: results });
+  run("git", ["commit", "-m", "Record passing result"], { GRAPH_SPEC_RESULTS: results });
   spec("test", "run", "--", process.execPath, "--test", "tests/shipping.test.mjs");
   assert.equal(
     check("specs", "check-changes", "--base", initial, "--results", results).passed,

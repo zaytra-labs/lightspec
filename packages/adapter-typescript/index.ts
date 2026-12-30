@@ -1,4 +1,4 @@
-// Adapted from Zaytra 815044c (Apache-2.0). LightSpec supplies its own catalog,
+// Adapted from Zaytra 815044c (Apache-2.0). GraphSpec supplies its own catalog,
 // path policy, annotation namespace and input handling. See NOTICE.
 import ts from "typescript";
 import type { TestCase } from "../core/contracts.js";
@@ -274,7 +274,7 @@ function extractOptionsMetadata(
       const type =
         annotationPrefix && raw?.startsWith(annotationPrefix)
           ? raw.slice(annotationPrefix.length)
-          : raw?.replace(/^light-?spec:/, "");
+          : raw?.replace(/^(?:graphspec|light-?spec):/, "");
       const desc = extractStringLiterals(descNode, bindings)[0];
       if (!type || !desc) continue;
       if (["surface", "operation", "workflow", "schedule", "http"].includes(type)) {
@@ -342,20 +342,20 @@ export function scanTests(
       const base = rawName.split(".")[0]!;
       const name =
         base === helpers.metadataTest
-          ? "lightTest" + rawName.slice(base.length)
+          ? "graphTest" + rawName.slice(base.length)
           : base === helpers.surfaceGroup
             ? "describe" + rawName.slice(base.length)
             : rawName;
       if (
         /^(?:xdescribe|xit|xtest)$/.test(name) ||
-        /^(?:test|it|describe|suite|lightTest)\.(?:\w+\.)*(?:skip|fixme|todo)(?:\.each)?$/.test(
+        /^(?:test|it|describe|suite|graphTest)\.(?:\w+\.)*(?:skip|fixme|todo)(?:\.each)?$/.test(
           name,
         )
       ) {
         return;
       }
 
-      const isMetadataTest = /^lightTest(?:\.(?:only|each|concurrent|serial))*$/.test(name);
+      const isMetadataTest = /^graphTest(?:\.(?:only|each|concurrent|serial))*$/.test(name);
       const isTest =
         isMetadataTest ||
         /^(?:it|test)(?:\.(?:only|each|concurrent|serial))*$/.test(name) ||

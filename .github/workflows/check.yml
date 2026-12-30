@@ -1,4 +1,4 @@
-name: LightSpec for npm consumers
+name: GraphSpec for npm consumers
 on:
   workflow_call:
     outputs:
@@ -46,7 +46,7 @@ jobs:
         env:
           BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}
         run: |
-          cli=./node_modules/.bin/lightspec
+          cli=./node_modules/.bin/graphspec
           "$cli" specs validate
           args=()
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then args+=(--base "$BASE"); fi
@@ -61,26 +61,26 @@ jobs:
         run: |
           args=()
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then args+=(--base "$BASE"); fi
-          ./node_modules/.bin/lightspec test reuse "${args[@]}"
+          ./node_modules/.bin/graphspec test reuse "${args[@]}"
       - if: inputs.run-tests && steps.reuse.outputs.source == ''
         env:
-          LIGHT_SPEC_RUNNER: ${{ inputs.runner }}
-          LIGHT_SPEC_COMMAND: ${{ inputs.test-command }}
-        run: ./node_modules/.bin/lightspec test run --runner "$LIGHT_SPEC_RUNNER" --test-command "$LIGHT_SPEC_COMMAND"
+          GRAPH_SPEC_RUNNER: ${{ inputs.runner }}
+          GRAPH_SPEC_COMMAND: ${{ inputs.test-command }}
+        run: ./node_modules/.bin/graphspec test run --runner "$GRAPH_SPEC_RUNNER" --test-command "$GRAPH_SPEC_COMMAND"
       - if: inputs.run-tests && steps.reuse.outputs.source == '' && !cancelled()
         env:
           BASE: ${{ inputs.base || github.event.pull_request.base.sha || github.event.before }}
         run: |
-          cli=./node_modules/.bin/lightspec
-          "$cli" specs validate --results .lightspec/results
-          args=(--results .lightspec/results)
+          cli=./node_modules/.bin/graphspec
+          "$cli" specs validate --results .graphspec/results
+          args=(--results .graphspec/results)
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then args+=(--base "$BASE"); fi
           "$cli" test check --require-complete "${args[@]}"
           "$cli" specs check-changes "${args[@]}"
       - if: inputs.run-tests && steps.reuse.outputs.source == '' && !cancelled()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: lightspec-${{ github.run_attempt }}
-          path: .lightspec/results/
+          name: graphspec-${{ github.run_attempt }}
+          path: .graphspec/results/
           include-hidden-files: true
           if-no-files-found: error

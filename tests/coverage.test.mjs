@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import {
   buildGraph,
   analyze,
@@ -12,6 +14,8 @@ import {
 import { zaytra } from "../dist/adapter-zaytra/index.js";
 import { scanTests, readTags } from "../dist/adapter-typescript/index.js";
 import { example, exampleTest } from "../dist/cli/init.js";
+import PlaywrightReporter from "../dist/reporters/playwright.js";
+import { fixture } from "./fixture.mjs";
 
 const file = "tests/shipping.test.mjs",
   title = "SC-free shipping is free at the threshold";
@@ -53,7 +57,7 @@ test("SC-t001 parses active literal metadata, wrappers, context and skipped scop
   test("context",async t=>{await t.test("SC-nest",run)});
   describeSurface({surface:"Query.orders"},()=>{zaytraTest({sc:"SC-abcd",title:"loads",aspect:"happy-path"},run)});
   for(const name of ["SC-tabl","SC-loop"])test(name,run);
-  test("SC-good", {annotation:{type:"lightspec:sc",description:"SC-link"}},run);
+  test("SC-good", {annotation:{type:"graphspec:sc",description:"SC-link"}},run);
   test("base:SC-only",run);
   throw new Error("never execute")
  `;
@@ -72,6 +76,40 @@ test("SC-t001 parses active literal metadata, wrappers, context and skipped scop
   assert.equal(rows.find((t) => t.title === "SC-void empty").empty, true);
   assert.equal(rows.find((t) => t.title === "SC-wrap").empty, false);
   assert.deepEqual(rows.find((t) => t.title === "SC-abcd loads").surfaces, ["Query.orders"]);
+});
+test("SC-t001 reads annotation prefixes from earlier previews in source and in Playwright results", (t) => {
+  const previous = process.env.GRAPH_SPEC_SPOOL;
+  t.after(() => {
+    if (previous === undefined) delete process.env.GRAPH_SPEC_SPOOL;
+    else process.env.GRAPH_SPEC_SPOOL = previous;
+  });
+  for (const [prefix, known] of [
+    ["graphspec:", true],
+    ["lightspec:", true],
+    ["light-spec:", true],
+    ["otherspec:", false],
+  ]) {
+    const annotations = [
+      { type: prefix + "sc", description: "SC-link" },
+      { type: prefix + "surface", description: "Query.orders" },
+    ];
+    const expected = [known ? ["SC-link"] : [], known ? ["Query.orders"] : []];
+    const [row] = scanTests(
+      `test("loads", {annotation:${JSON.stringify(annotations)}}, run);`,
+      file,
+    );
+    assert.deepEqual([row.scenarios, row.surfaces], expected, prefix);
+
+    const { root, get } = fixture(t);
+    process.env.GRAPH_SPEC_SPOOL = root;
+    const reporter = new PlaywrightReporter();
+    const item = { id: "1", title: "loads", location: { file: resolve(file) }, annotations };
+    reporter.onBegin({}, { allTests: () => [item] });
+    reporter.onTestEnd(item, { status: "passed" });
+    reporter.onEnd({ status: "passed" });
+    const report = JSON.parse(get(readdirSync(root)[0]));
+    assert.deepEqual([report.tests[0].scenarios, report.tests[0].surfaces], expected, prefix);
+  }
 });
 test("SC-t002 empty declarations and unknown IDs cannot satisfy gates", () => {
   const { report } = check({

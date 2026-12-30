@@ -6,14 +6,14 @@ import { git } from "./git.js";
 import { invocation, type CommandOptions } from "./commands.js";
 export const rules = `# Executable specifications
 
-Read the effective contract with \`lightspec specs compose <id>\` before changing behavior.
+Read the effective contract with \`graphspec specs compose <id>\` before changing behavior.
 Write requirements in \`specs/canonical/\` and keep design notes in \`specs/docs/\`.
 Keep stable four-character IDs when moving files. Give each rule at least one scenario.
 Reference scenarios in test names or literal metadata. Leave status unset until tests run.
 Change the spec with its implementation. For a behavior-preserving refactor use a final
 commit trailer such as \`Spec-Unchanged: demo - rename local variable\`.
-Run \`lightspec specs validate\` and \`lightspec specs check-changes --staged\`.
-Review the diff from \`lightspec specs record-results <directory> --dry-run\`.
+Run \`graphspec specs validate\` and \`graphspec specs check-changes --staged\`.
+Review the diff from \`graphspec specs record-results <directory> --dry-run\`.
 `;
 export const example = `---
 id: demo
@@ -45,15 +45,15 @@ test("SC-free shipping is free at the threshold", () => {
 `;
 const hook = `#!/bin/sh
 set -eu
-bin="./node_modules/.bin/lightspec"
-if [ ! -x "$bin" ]; then bin=lightspec; fi
+bin="./node_modules/.bin/graphspec"
+if [ ! -x "$bin" ]; then bin=graphspec; fi
 `;
 function template(options: CommandOptions) {
   const { runner, command } = invocation(options);
   const argv = JSON.stringify(command);
   if (argv.includes("${{"))
     fail("COMMAND", "GitHub expressions are not allowed in generated commands");
-  return `name: LightSpec
+  return `name: GraphSpec
 run-name: >-
   \${{ github.event_name == 'pull_request' && format('PR #{0} @ {1}',
   github.event.pull_request.number, github.sha) || github.ref_name }}
@@ -77,7 +77,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci
-      - run: ./node_modules/.bin/lightspec specs validate
+      - run: ./node_modules/.bin/graphspec specs validate
       - name: Check the merged pull request results
         id: reuse
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -87,28 +87,28 @@ jobs:
         run: |
           args=()
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then args+=(--base "$BASE"); fi
-          ./node_modules/.bin/lightspec test reuse "\${args[@]}"
+          ./node_modules/.bin/graphspec test reuse "\${args[@]}"
       - name: Run tests
         if: steps.reuse.outputs.source == ''
         env:
-          LIGHT_SPEC_RUNNER: ${JSON.stringify(runner)}
-          LIGHT_SPEC_COMMAND: ${JSON.stringify(argv)}
-        run: ./node_modules/.bin/lightspec test run --runner "$LIGHT_SPEC_RUNNER" --test-command "$LIGHT_SPEC_COMMAND"
+          GRAPH_SPEC_RUNNER: ${JSON.stringify(runner)}
+          GRAPH_SPEC_COMMAND: ${JSON.stringify(argv)}
+        run: ./node_modules/.bin/graphspec test run --runner "$GRAPH_SPEC_RUNNER" --test-command "$GRAPH_SPEC_COMMAND"
       - if: "!cancelled() && steps.reuse.outputs.source == ''"
         env:
           BASE: \${{ github.event.pull_request.base.sha || github.event.before }}
         run: |
           set -euo pipefail
-          cli=./node_modules/.bin/lightspec
-          args=(--results .lightspec/results)
+          cli=./node_modules/.bin/graphspec
+          args=(--results .graphspec/results)
           if [[ -n "$BASE" && ! "$BASE" =~ ^0+$ ]]; then args+=(--base "$BASE"); fi
           "$cli" test check --require-complete "\${args[@]}"
           "$cli" specs check-changes "\${args[@]}"
       - if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: lightspec-\${{ github.run_attempt }}
-          path: .lightspec/results/
+          name: graphspec-\${{ github.run_attempt }}
+          path: .graphspec/results/
           include-hidden-files: true
           if-no-files-found: error
 `;
@@ -139,8 +139,8 @@ export function init(
   }
   if (!options.ci && (options.runner !== undefined || options.testCommand !== undefined))
     fail("FLAGS", "Use --ci to configure a test command");
-  if (options.ci) planned.set(".github/workflows/lightspec.yml", template(options));
-  const ignore = ["node_modules/", "*.tgz", ".lightspec/"];
+  if (options.ci) planned.set(".github/workflows/graphspec.yml", template(options));
+  const ignore = ["node_modules/", "*.tgz", ".graphspec/"];
   const previous = existsSync(local(root, ".gitignore")) ? read(root, ".gitignore") : "";
   const extra = ignore.filter((line) => !previous.split(/\r?\n/).includes(line));
   if (extra.length)
@@ -176,7 +176,7 @@ if [ -n "$docs" ]; then "$bin" specs validate; fi
     planned.set(
       ".githooks/commit-msg",
       hook +
-        '"$bin" specs check-changes --staged --message "$1" ${LIGHT_SPEC_RESULTS:+--results "$LIGHT_SPEC_RESULTS"}\n',
+        '"$bin" specs check-changes --staged --message "$1" ${GRAPH_SPEC_RESULTS:+--results "$GRAPH_SPEC_RESULTS"}\n',
     );
   }
   const changes: string[] = [],

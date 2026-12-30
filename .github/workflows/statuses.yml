@@ -1,4 +1,4 @@
-name: Propose LightSpec statuses
+name: Propose GraphSpec statuses
 on:
   workflow_call:
     inputs:
@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency:
-      group: lightspec-statuses-${{ github.repository }}
+      group: graphspec-statuses-${{ github.repository }}
       cancel-in-progress: false
     permissions:
       contents: write
@@ -32,20 +32,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE: ${{ inputs.source }}
-        run: ./node_modules/.bin/lightspec test reuse --record "$SOURCE"
+        run: ./node_modules/.bin/graphspec test reuse --record "$SOURCE"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         if: inputs.source == ''
         with:
-          name: lightspec-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/lightspec-results
+          name: graphspec-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/graphspec-results
       - name: Compute changes on the tested main revision
         if: inputs.source == ''
         run: |
-          cli=./node_modules/.bin/lightspec
-          "$cli" specs record-results "$RUNNER_TEMP/lightspec-results"
-          "$cli" specs validate --results "$RUNNER_TEMP/lightspec-results"
+          cli=./node_modules/.bin/graphspec
+          "$cli" specs record-results "$RUNNER_TEMP/graphspec-results"
+          "$cli" specs validate --results "$RUNNER_TEMP/graphspec-results"
           git add -u -- specs/canonical
-          "$cli" specs check-changes --staged --results "$RUNNER_TEMP/lightspec-results"
+          "$cli" specs check-changes --staged --results "$RUNNER_TEMP/graphspec-results"
       - name: Allow only changes to status lines
         run: |
           set -euo pipefail
@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euo pipefail
           source=${SOURCE:-$GITHUB_RUN_ID/$GITHUB_RUN_ATTEMPT}
-          branch=automation/lightspec-statuses
+          branch=automation/graphspec-statuses
           head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [[ "$head" != "$GITHUB_SHA" ]]; then exit 0; fi
           pr=$(gh pr list --head "$branch" --base main --state open --json number --jq '.[0].number // empty')

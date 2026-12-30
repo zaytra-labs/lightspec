@@ -1,15 +1,15 @@
 {
-  "name": "@zaytra/lightspec",
+  "name": "@zaytra/graphspec",
   "version": "0.1.0",
   "description": "Executable Markdown specifications, traceable tests and evidence-based coverage for Git projects",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/zaytra-labs/lightspec.git"
+    "url": "git+https://github.com/zaytra-labs/graphspec.git"
   },
-  "homepage": "https://github.com/zaytra-labs/lightspec#readme",
+  "homepage": "https://github.com/zaytra-labs/graphspec#readme",
   "bugs": {
-    "url": "https://github.com/zaytra-labs/lightspec/issues"
+    "url": "https://github.com/zaytra-labs/graphspec/issues"
   },
   "keywords": [
     "specifications",
@@ -21,7 +21,7 @@
   ],
   "type": "module",
   "bin": {
-    "lightspec": "dist/cli/main.js"
+    "graphspec": "dist/cli/main.js"
   },
   "main": "./dist/core/index.js",
   "types": "./dist/core/index.d.ts",
@@ -40,11 +40,11 @@
   },
   "files": [
     "dist",
-    "adapters/python/light_spec_unittest.py",
+    "adapters/python/graph_spec_unittest.py",
     "schemas/v1",
     "protocol/v1",
     "conformance/v1",
-    "LIGHT_SPEC.md",
+    "GRAPH_SPEC.md",
     "NOTICE",
     "CHANGELOG.md",
     "SECURITY.md"

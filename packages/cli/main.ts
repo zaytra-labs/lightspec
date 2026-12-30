@@ -14,7 +14,7 @@ import { tryReuse } from "./github.js";
 const { version } = JSON.parse(
   readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
 );
-const app = new Command("lightspec")
+const app = new Command("graphspec")
   .version(version)
   .description("Trace Markdown requirements to test results.")
   .option("--root <directory>", "Project directory", process.cwd())
@@ -68,7 +68,7 @@ specs
   .action((o) => {
     const summary = validate({
       ...context(),
-      results: o.results ?? process.env.LIGHT_SPEC_RESULTS,
+      results: o.results ?? process.env.GRAPH_SPEC_RESULTS,
       structureOnly: o.structureOnly,
     });
     output(
@@ -170,7 +170,7 @@ test
   .command("reuse")
   .description("Check the merged pull request's results on a GitHub Actions push to main")
   .option("--base <ref>", "Check changes relative to the previous main commit")
-  .option("--artifact <prefix>", "Artifact name before the attempt suffix", "lightspec")
+  .option("--artifact <prefix>", "Artifact name before the attempt suffix", "graphspec")
   .option("--topology <name>", "Expected test topology", "local")
   .option("--record <run/attempt>", "Recheck the selected source and apply its status proposal")
   .action((o) => {

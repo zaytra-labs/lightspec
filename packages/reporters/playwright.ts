@@ -26,7 +26,7 @@ export function recordExecution(
   info: { annotations: Annotation[] },
   event: TestResult["executions"][number],
 ) {
-  info.annotations.push({ type: "lightspec:execution", description: JSON.stringify(event) });
+  info.annotations.push({ type: "graphspec:execution", description: JSON.stringify(event) });
 }
 export default class PlaywrightReporter {
   private tests = new Map<string, TestResult>();
@@ -52,11 +52,11 @@ export default class PlaywrightReporter {
     addIds(test.title);
     for (const tag of test.tags ?? []) addIds(tag);
     for (const a of result.annotations ?? test.annotations) {
-      const prefix = process.env.LIGHT_SPEC_ANNOTATION_PREFIX;
+      const prefix = process.env.GRAPH_SPEC_ANNOTATION_PREFIX;
       const key =
         prefix && a.type.startsWith(prefix)
           ? a.type.slice(prefix.length)
-          : a.type.replace(/^light-?spec:/, "");
+          : a.type.replace(/^(?:graphspec|light-?spec):/, "");
       if (!a.description) continue;
       if (key === "execution") entry.executions.push(JSON.parse(a.description));
       if (key === "sc") addIds(a.description);

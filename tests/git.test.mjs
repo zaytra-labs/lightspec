@@ -16,17 +16,17 @@ test("SC-c001 init is repeatable and preserves existing hooks and ignore entries
   put(".gitignore", "user-entry");
   const opts = { example: true, hooks: true, ci: true };
   const planned = init(root, { ...opts, dryRun: true });
-  assert.ok(planned.changes.includes("lightspec.yml"));
+  assert.ok(planned.changes.includes("graphspec.yml"));
   assert.equal(get(".gitignore"), "user-entry");
   assert.deepEqual(planned, init(root, opts));
   assert.deepEqual(init(root, opts).changes, []);
   assert.match(
-    get(".github/workflows/lightspec.yml"),
-    /node_modules\/\.bin\/lightspec specs validate/,
+    get(".github/workflows/graphspec.yml"),
+    /node_modules\/\.bin\/graphspec specs validate/,
   );
-  assert.match(get(".githooks/commit-msg"), /node_modules\/\.bin\/lightspec/);
+  assert.match(get(".githooks/commit-msg"), /node_modules\/\.bin\/graphspec/);
   assert.equal(git("config", "core.hooksPath"), ".githooks");
-  assert.equal(get(".gitignore"), "user-entry\nnode_modules/\n*.tgz\n.lightspec/\n");
+  assert.equal(get(".gitignore"), "user-entry\nnode_modules/\n*.tgz\n.graphspec/\n");
   assert.deepEqual(
     planned.changes.filter((file) => file.startsWith("specs/")),
     [
@@ -106,11 +106,11 @@ test("SC-c006 validates the indexed Markdown and implementation paths before a c
   git("add", "src/quote.js");
   assert.equal(check({ root, staged: true }).passed, true);
   put("notes.md", "Draft");
-  assert.throws(() => check({ root, staged: true, results: ".lightspec/results" }), {
+  assert.throws(() => check({ root, staged: true, results: ".graphspec/results" }), {
     code: "NO_RESULTS",
   });
   put("untracked.test.mjs", "export const test = true;");
-  assert.throws(() => check({ root, staged: true, results: ".lightspec/results" }), {
+  assert.throws(() => check({ root, staged: true, results: ".graphspec/results" }), {
     code: "DIRTY_INDEX",
   });
 });
@@ -134,9 +134,9 @@ test("SC-c012 generated hooks allow setup and reject invalid contracts from the 
   start();
   init(root, { hooks: true });
   put("node_modules/.bin/placeholder", "");
-  symlinkSync(resolve("dist/cli/main.js"), file("node_modules/.bin/lightspec"));
+  symlinkSync(resolve("dist/cli/main.js"), file("node_modules/.bin/graphspec"));
   const env = { ...process.env };
-  delete env.LIGHT_SPEC_RESULTS;
+  delete env.GRAPH_SPEC_RESULTS;
   const commit = () =>
     execFileSync("git", ["commit", "-m", "Setup"], { cwd: root, env, stdio: "pipe" });
   git("add", ".");

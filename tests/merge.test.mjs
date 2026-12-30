@@ -7,7 +7,7 @@ import { identify, init, loadResults } from "../dist/cli/index.js";
 import { mergedRun, reuseMerged, tryReuse } from "../dist/cli/github.js";
 
 const repository = "sample/shop";
-const workflow = ".github/workflows/lightspec.yml";
+const workflow = ".github/workflows/graphspec.yml";
 const repo = { full_name: repository };
 const target = "a".repeat(40);
 const tree = "b".repeat(40);
@@ -164,7 +164,7 @@ function squash(t) {
       {
         pages,
         download: (name, id, artifact, dir) => {
-          assert.deepEqual([name, id, artifact], [repository, "700", "lightspec-2"]);
+          assert.deepEqual([name, id, artifact], [repository, "700", "graphspec-2"]);
           writeFileSync(dir + "/node.json", JSON.stringify(data));
         },
       },
@@ -182,13 +182,13 @@ test("SC-x013 a squash can reuse original reports without weakening ordinary che
   assert.deepEqual(result.proposal.identity, report.identity);
   assert.equal(result.proposal.changes[0].to, "verified");
   assert.doesNotMatch(get(spec), /status:/);
-  put(".lightspec/results/node.json", JSON.stringify(report));
-  assert.throws(() => loadResults(root, { protocol: 1 }, ".lightspec/results"), {
+  put(".graphspec/results/node.json", JSON.stringify(report));
+  assert.throws(() => loadResults(root, { protocol: 1 }, ".graphspec/results"), {
     code: "STALE_ATTEMPT",
   });
   const sameRun = { ...report, identity: { ...report.identity, runId: "801", attempt: 1 } };
-  put(".lightspec/results/node.json", JSON.stringify(sameRun));
-  assert.throws(() => loadResults(root, { protocol: 1 }, ".lightspec/results"), {
+  put(".graphspec/results/node.json", JSON.stringify(sameRun));
+  assert.throws(() => loadResults(root, { protocol: 1 }, ".graphspec/results"), {
     code: "STALE_RESULTS",
   });
   assert.throws(() => reuse({ record: "700/1" }), { code: "STALE_ATTEMPT" });
